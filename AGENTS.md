@@ -11,18 +11,18 @@ This document provides essential context for AI models interacting with this mar
 ## 2. Core Technologies & Stack
 
 - **Languages:** TypeScript (version 5+)
-- **Frameworks & Runtimes:** Bun (version 1.2.11+), Node.js (version 18+)
+- **Frameworks & Runtimes:** Bun (version 1.5.0+), Node.js (version 18+)
 - **Key Libraries/Dependencies:**
   - `marked` (9.1.0) - Markdown parsing and rendering
   - `highlight.js` (11.9.0) - Syntax highlighting for code blocks
-  - `@types/bun` (^1.2.23) - TypeScript definitions for Bun
+  - `@types/bun` (^1.5.0) - TypeScript definitions for Bun
 - **Platforms:** Web browsers (Chrome, Firefox, Safari, Edge with ES6+ support)
 - **Package Manager:** Bun (primary), npm (compatibility)
 
 ## 3. Setup and Installation
 
 - **Prerequisites:**
-  - Bun runtime (version 1.2.11 or later)
+  - Bun runtime (version 1.5.0 or later)
   - Node.js (version 18 or later for compatibility)
   - Modern web browser with ES6+ support
 
@@ -38,7 +38,7 @@ This document provides essential context for AI models interacting with this mar
      ```
   3. Start the development server:
      ```bash
-     bun serve.ts
+     bun --hot serve.ts
      ```
   4. Access the application at the displayed URL (typically `http://localhost:3000`)
 
@@ -164,7 +164,7 @@ This document provides essential context for AI models interacting with this mar
 
 - **Development Deployment:**
   ```bash
-  bun serve.ts  # Starts development server with hot reloading
+  bun --hot serve.ts  # Starts development server with hot reloading
   ```
 
 ## 10. Project Structure & Key Files

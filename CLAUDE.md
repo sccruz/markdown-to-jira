@@ -3,7 +3,7 @@
 ## Commands
 
 - **Install**: `bun install`
-- **Dev server**: `bun run serve.ts` (serves on localhost)
+- **Dev server**: `bun --hot serve.ts` (serves on localhost)
 - **Build**: `bun build.ts` (runs `build.ts`: builds `src/index.html`, copies `src/assets/`, writes `dist/.nojekyll` for GitHub Pages)
 - **Build CLI**: `bun run build:cli` (compiles standalone `md2jira` binary)
 - **Test**: `bun test` (runs `src/convert.test.ts`)

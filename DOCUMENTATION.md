@@ -66,7 +66,7 @@ highlight.js (Syntax Highlighting)
 ## 3. Setup and Installation
 
 ### Prerequisites
-- **Bun Runtime**: Version 1.2.11 or later
+- **Bun Runtime**: Version 1.5.0 or later
 - **Node.js**: Version 18 or later (for compatibility)
 - **Modern Web Browser**: Chrome, Firefox, Safari, or Edge with ES6+ support
 
@@ -85,7 +85,7 @@ highlight.js (Syntax Highlighting)
 
 3. **Start development server**:
    ```bash
-   bun serve.ts
+   bun --hot serve.ts
    ```
 
 4. **Access the application**:
@@ -106,7 +106,7 @@ highlight.js (Syntax Highlighting)
 - **marked**: Markdown parsing and rendering
 - **highlight.js**: Syntax highlighting for code blocks
 - **@types/bun**: TypeScript definitions for Bun runtime
-- **bun-types**: Bun-specific type definitions
+- **@types/bun**: Bun-specific type definitions
 
 #### Development Dependencies
 - **TypeScript**: Type checking and compilation
