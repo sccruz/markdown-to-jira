@@ -1,5 +1,6 @@
 import * as test from "bun:test"
-import { inline } from "./jira.ts"
+import { convert } from "./convert.ts"
+import { inline, jiraToHtml } from "./jira.ts"
 
 const raw = String.raw
 const link = (url: string, text = url) =>
@@ -92,6 +93,112 @@ test.describe('inline', () => {
   test.it('should leave markup characters in ordinary text alone', () => {
     for (const text of ['snake_case_name', 'well-known-fact', '2 * 3 * 4', 'a - b - c']) {
       test.expect(inline(text)).toEqual(text)
+    }
+  })
+})
+
+/** Compare structure only: whitespace between tags is not significant. */
+const render = (...lines: string[]) => jiraToHtml(lines.join('\n')).replace(/>\s+</g, '><')
+const count = (html: string, part: string) => html.split(part).length - 1
+
+test.describe('jiraToHtml', () => {
+  test.it('should render headings, paragraphs and rules', () => {
+    test.expect(render('h2. Hi *x*')).toEqual('<h2>Hi <strong>x</strong></h2>')
+    test.expect(render('a', 'b', '', 'c')).toEqual('<p>a<br>b</p><p>c</p>')
+    test.expect(render('a', '----', 'b')).toEqual('<p>a</p><hr><p>b</p>')
+  })
+
+  test.it('should render nested and mixed lists', () => {
+    test.expect(render('* a', '** b', '* c')).toEqual('<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>')
+    test.expect(render('# a', '#* b')).toEqual('<ol><li>a<ul><li>b</li></ul></li></ol>')
+    test.expect(render('- a', '- b')).toEqual('<ul><li>a</li><li>b</li></ul>')
+    test.expect(render('* a', '# b')).toEqual('<ul><li>a</li></ul><ol><li>b</li></ol>')
+  })
+
+  test.it('should keep continuation lines and code inside their list item', () => {
+    test.expect(render('# a', 'more', '# b')).toEqual('<ol><li>a<br>more</li><li>b</li></ol>')
+    test.expect(render('# a', '{noformat}', 'x', '{noformat}', '# b'))
+      .toEqual('<ol><li>a<pre><code>x</code></pre></li><li>b</li></ol>')
+  })
+
+  test.it('should render tables with or without trailing pipes', () => {
+    const expected = '<table><tbody><tr><th>H</th><th>I</th></tr><tr><td>1</td><td>2</td></tr></tbody></table>'
+    test.expect(render('||H||I||', '|1|2|')).toEqual(expected)
+    test.expect(render('||H||I', '|1|2')).toEqual(expected)
+  })
+
+  test.it('should not split table cells on pipes inside markup', () => {
+    const html = render('|[t|https://e.com]|{{a|b}}|!https://e.com/a.png|width=5!|' + raw`c\|d|`)
+    test.expect(count(html, '<td>')).toEqual(4)
+    test.expect(html).toContain('href="https://e.com"')
+    test.expect(html).toContain('<code>a|b</code>')
+    test.expect(html).toContain('<td>c|d</td>')
+  })
+
+  test.it('should render quotes', () => {
+    const expected = '<blockquote><p>hi</p></blockquote>'
+    test.expect(render('bq. hi')).toEqual(expected)
+    test.expect(render('{quote}hi{quote}')).toEqual(expected)
+  })
+
+  test.it('should render panels', () => {
+    test.expect(render('{panel:title=T|borderStyle=solid}', '* a', '{panel}'))
+      .toEqual('<aside class="panel"><strong class="panel-title">T</strong><ul><li>a</li></ul></aside>')
+    test.expect(render('{panel}', 'a', '{panel}')).toEqual('<aside class="panel"><p>a</p></aside>')
+  })
+
+  test.it('should highlight code using either language syntax', () => {
+    for (const open of ['{code:language=java|theme=RDark}', '{code:java}']) {
+      const html = render(open, 'int x;', '{code}')
+      test.expect(html).toContain('<pre><code class="hljs java">')
+      test.expect(html).toContain('hljs-type')
+    }
+    test.expect(render('{code:nope}', 'x', '{code}')).toEqual('<pre><code class="hljs">x</code></pre>')
+  })
+
+  test.it('should treat code and noformat contents literally', () => {
+    const html = render('{code}', '{quote} *x* <b>', '', '  h1. y', '{code}')
+    test.expect(html).toEqual('<pre><code class="hljs">{quote} *x* &lt;b&gt;\n\n  h1. y</code></pre>')
+    test.expect(render('{noformat}*x*{noformat}')).toEqual('<pre><code>*x*</code></pre>')
+  })
+
+  test.it('should render code inside a quote', () => {
+    test.expect(render('{quote}', '{code}', '{quote}', '{code}', '{quote}'))
+      .toEqual('<blockquote><pre><code class="hljs">{quote}</code></pre></blockquote>')
+  })
+
+  test.it('should run unclosed blocks to the end', () => {
+    test.expect(render('{code}', 'x')).toEqual('<pre><code class="hljs">x</code></pre>')
+    test.expect(render('{quote}', 'x')).toEqual('<blockquote><p>x</p></blockquote>')
+    test.expect(render('{panel}', 'x')).toEqual('<aside class="panel"><p>x</p></aside>')
+    test.expect(render('')).toEqual('')
+  })
+
+  test.it('should treat CRLF like LF', () => {
+    test.expect(jiraToHtml('h1. A\r\n\r\n* b\r\n* c')).toEqual(jiraToHtml('h1. A\n\n* b\n* c'))
+  })
+
+  test.it('should render the output of convert()', () => {
+    const html = jiraToHtml(convert([
+      '# Title', '', '**bold** and `{id}`', '', '- a', '  - b', '- c', '',
+      '| H | I |', '|---|---|', '| 1 | 2 |', '', '```ts', 'const x = 1', '```',
+    ].join('\n')))
+    for (const part of [
+      '<h1>Title</h1>', '<strong>bold</strong>', '<code>{id}</code>', '<ul><li>b</li></ul>',
+      '<th>H</th>', '<td>2</td>', '<code class="hljs typescript">',
+    ]) {
+      test.expect(html).toContain(part)
+    }
+    for (const leftover of ['{code', '{color', '||']) {
+      test.expect(html).not.toContain(leftover)
+    }
+  })
+
+  test.it('should stay fast on large malformed input', () => {
+    for (const piece of ['*a _b {{c [d|', '{color:red}', '{quote}', '{panel:title=a}', '{code:', '|a[b{{c']) {
+      const start = performance.now()
+      jiraToHtml(piece.repeat(5000))
+      test.expect(performance.now() - start).toBeLessThan(1000)
     }
   })
 })
