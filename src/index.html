@@ -17,6 +17,16 @@
         <link rel="manifest" href="assets/icons/site.webmanifest" type="application/manifest+json">
     </head>
     <body>
+        <header>
+            <details class="menu">
+                <summary aria-label="Menu">☰</summary>
+                <nav>
+                    <a href="./" aria-current="page">Markdown → Jira</a>
+                    <a href="jira.html">Jira Preview</a>
+                </nav>
+            </details>
+            <h1>Markdown → Jira</h1>
+        </header>
         <section id="input_section">
             <textarea id="input">Paste Markdown Here...</textarea>
         </section>
@@ -24,6 +34,10 @@
             <div id="preview"></div>
         </section>
         <section id="output_section">
+            <button id="copy" type="button" aria-label="Copy Jira output" title="Copy Jira output">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M16 4h2a2 2 0 0 1 2 2v4m1 4H11"/><path d="m15 10l-4 4l4 4"/></g></svg>
+                <span id="copy_status" role="status"></span>
+            </button>
             <textarea id="output">Get JIRA output text here...</textarea>
         </section>
     </body>

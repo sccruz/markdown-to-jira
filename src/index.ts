@@ -1,4 +1,5 @@
 import { convert, html } from './convert'
+import { onCopyClick } from './copy-button'
 declare const document: {
   getElementById(id: string): {
     value: string
@@ -7,6 +8,9 @@ declare const document: {
     style: { display: string }
     addEventListener(event: string, fn: () => void): void
   }
+}
+declare const navigator: {
+  clipboard: { writeText(text: string): Promise<void> }
 }
 declare const window: {
   convert?: (markdown: string) => string
@@ -19,5 +23,6 @@ input.addEventListener('input', () => {
   output.value = convert(input.value)
   preview.innerHTML = html(input.value)
 })
+onCopyClick(() => navigator.clipboard.writeText(output.value))
 window.convert = convert
 

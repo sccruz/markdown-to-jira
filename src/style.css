@@ -13,15 +13,20 @@ h1, h2, h3, h4, hr {
 
 body {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100vh;
   padding: 0;
   margin: 0;
   overflow-x: hidden;
 }
 
+.two-pane {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 section {
-  height: 100vh;
+  height: 100%;
   overflow-y: scroll;
   width: 100%;
 
@@ -39,13 +44,133 @@ textarea, div {
   overflow-x: hidden;
 }
 
+#output_section, .two-pane #display_section {
+  position: relative;
+}
+
 button {
-  width: 100%;
+  position: absolute;
+  top: 0.75rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  color: #fff;
   background-color: #404040;
-  padding: 4em;
+  border: solid black 2px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #505050;
+}
+
+#copy_status:empty {
+  display: none;
 }
 
 *:focus {
   outline: none;
   border: solid white 2px;
+}
+
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.75rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  padding: 0.25rem 0.5rem;
+  font-size: 1.25rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu nav {
+  position: absolute;
+  z-index: 1;
+  background-color: #404040;
+  border: solid black 2px;
+}
+
+.menu a {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu a:hover, .menu a[aria-current] {
+  background-color: #505050;
+}
+
+.menu :focus {
+  border: none;
+}
+
+.menu :focus-visible {
+  outline: solid white 2px;
+}
+
+.two-pane #preview {
+  overflow-x: auto;
+  overflow-wrap: break-word;
+}
+
+.two-pane #preview pre {
+  overflow-x: auto;
+}
+
+.two-pane #preview a {
+  color: #6cb6ff;
+}
+
+.two-pane #preview img {
+  max-width: 100%;
+}
+
+.two-pane #preview table {
+  border-collapse: collapse;
+}
+
+.two-pane #preview :is(th, td) {
+  border: solid #606060 1px;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+.two-pane #preview blockquote {
+  margin-left: 0;
+  padding-left: 1rem;
+  border-left: solid #707070 3px;
+}
+
+.panel {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background-color: #3a3a3a;
+  border: solid #606060 1px;
+}
+
+.panel-title {
+  display: block;
+  margin-bottom: 0.5rem;
 }

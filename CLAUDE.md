@@ -4,9 +4,9 @@
 
 - **Install**: `bun install`
 - **Dev server**: `bun --hot serve.ts` (serves on localhost)
-- **Build**: `bun build.ts` (runs `build.ts`: builds `src/index.html`, copies `src/assets/`, writes `dist/.nojekyll` for GitHub Pages)
+- **Build**: `bun build.ts` (runs `build.ts`: builds `src/index.html` and `src/jira.html`, copies `src/assets/`, writes `dist/.nojekyll` for GitHub Pages)
 - **Build CLI**: `bun run build:cli` (compiles standalone `md2jira` binary)
-- **Test**: `bun test` (runs `src/convert.test.ts`)
+- **Test**: `bun test` (runs `src/*.test.ts`)
 - **Test single**: `bun test -t "test name"` (filter by test name pattern)
 - **Setup (for teammates)**: `./setup.sh` (builds binary, installs to `~/.local/bin`, installs Claude Code skill)
 - **Deploy**: automatic via `.github/workflows/deploy.yml` on push to `main`
@@ -20,6 +20,9 @@ This is a Bun-based TypeScript web app that converts Markdown to JIRA wiki marku
 - `src/convert.ts` — Core conversion logic. Exports `convert()` (markdown→JIRA) and `html()` (markdown→HTML preview)
 - `src/index.ts` — Browser entry point. Wires up textarea input/output and exposes `window.convert`
 - `src/index.html` — Single-page UI with side-by-side markdown input and JIRA output
+- `src/jira.ts` — Jira wiki markup → HTML. Exports `jiraToHtml()`, used by the Jira Preview page. Escapes all input; tests in `src/jira.test.ts`
+- `src/jira.html`, `src/jira-page.ts` — Jira Preview page and its entry point
+- `src/copy-button.ts` — Copy button behavior shared by both pages
 - `serve.ts` — Bun dev server, serves the HTML page
 - `build.ts` — Production build for GitHub Pages. Builds `src/index.html`, copies assets, writes `.nojekyll`
 - `src/convert.test.ts` — Tests using `bun:test`

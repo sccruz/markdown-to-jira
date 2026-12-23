@@ -6,6 +6,13 @@ If I copy my markdown into this converter and then paste the comment I can.
 
 [website](https://sccruz.github.io/markdown-to-jira/)
 
+## Pages
+
+- **Markdown → Jira** (`/`): paste Markdown, get Jira wiki markup.
+- **Jira Preview** (`/jira.html`): paste Jira wiki markup, see it rendered.
+
+Switch between them with the ☰ menu.
+
 ## Prerequisites
 
 - **Bun** (version 1.5.0 or later) - Required for installing dependencies and running development commands

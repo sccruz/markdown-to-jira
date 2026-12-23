@@ -1,8 +1,10 @@
 import home from "./src/index.html"
+import jira from "./src/jira.html"
 
 const server = Bun.serve({
   routes: {
-    "/": home
+    "/": home,
+    "/jira.html": jira
   }
 })
 
