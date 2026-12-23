@@ -44,10 +44,30 @@ textarea, div {
   overflow-x: hidden;
 }
 
+#output_section, .two-pane #display_section {
+  position: relative;
+}
+
 button {
-  width: 100%;
+  position: absolute;
+  top: 0.75rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  color: #fff;
   background-color: #404040;
-  padding: 4em;
+  border: solid black 2px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #505050;
+}
+
+#copy_status:empty {
+  display: none;
 }
 
 *:focus {

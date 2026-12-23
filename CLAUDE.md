@@ -22,6 +22,7 @@ This is a Bun-based TypeScript web app that converts Markdown to JIRA wiki marku
 - `src/index.html` — Single-page UI with side-by-side markdown input and JIRA output
 - `src/jira.ts` — Jira wiki markup → HTML. Exports `jiraToHtml()`, used by the Jira Preview page. Escapes all input; tests in `src/jira.test.ts`
 - `src/jira.html`, `src/jira-page.ts` — Jira Preview page and its entry point
+- `src/copy-button.ts` — Copy button behavior shared by both pages
 - `serve.ts` — Bun dev server, serves the HTML page
 - `build.ts` — Production build for GitHub Pages. Builds `src/index.html`, copies assets, writes `.nojekyll`
 - `src/convert.test.ts` — Tests using `bun:test`
