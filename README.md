@@ -8,7 +8,7 @@ If I copy my markdown into this converter and then paste the comment I can.
 
 ## Prerequisites
 
-- **Bun** (version 1.2.11 or later) - Required for installing dependencies and running development commands
+- **Bun** (version 1.5.0 or later) - Required for installing dependencies and running development commands
 - **Node.js** (version 18 or later) - For compatibility
 
 ### Installing Bun
@@ -84,7 +84,7 @@ bun install
 
 Start local webpage:
 ```bash
-bun serve.ts
+bun --hot serve.ts
 ```
 
 ## Deployment to GitHub Pages
