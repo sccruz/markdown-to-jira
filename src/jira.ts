@@ -83,8 +83,9 @@ function format(text: string, linkify: boolean): string {
   return html.replace(/\uE000(\d+)\uE001/g, (_, index) => finished[Number(index)]!)
 }
 
-const VERBATIM = /(?<!\\)\{(code|noformat)(?::([^{}\n]*))?\}([\s\S]*?)(?:\{\1\}|$)/g
-const CONTAINER = /(?<!\\)\{(quote|panel)(?::([^{}\n]*))?\}/g
+const VERBATIM = /(?<![\\{])\{(code|noformat)(?::([^{}\n]*))?\}([\s\S]*?)(?:\{\1\}(?!\})|$)/g
+// A tag is not a macro when escaped, or when it is monospace such as {{quote}}.
+const CONTAINER = /(?<![\\{])\{(quote|panel)(?::([^{}\n]*))?\}/g
 const VERBATIM_MARK = /(\uE002\d+\uE003)/
 
 const HEADING = /^\s*h([1-6])\.(?:\s+(.*))?$/
@@ -140,7 +141,7 @@ function renderContainers(text: string): string {
     html += renderLines(text.slice(position, open.index))
     const [tag, macro, params] = open
     const start = open.index + tag.length
-    const close = matchFrom(new RegExp(String.raw`(?<!\\)\{${macro}(:[^{}\n]*)?\}`, 'g'), text, start)
+    const close = matchFrom(new RegExp(String.raw`(?<![\\{])\{${macro}(:[^{}\n]*)?\}`, 'g'), text, start)
     const body = renderContainers(text.slice(start, close?.index))
 
     if (macro === 'quote') {

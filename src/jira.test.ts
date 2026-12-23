@@ -174,6 +174,14 @@ test.describe('jiraToHtml', () => {
     test.expect(render('')).toEqual('')
   })
 
+  test.it('should not mistake monospace macro names for blocks', () => {
+    for (const name of ['code', 'noformat', 'quote', 'panel']) {
+      test.expect(render(`a {{${name}}} b`)).toEqual(`<p>a <code>${name}</code> b</p>`)
+      test.expect(render(`{quote}{{${name}}}{quote}`)).toEqual(`<blockquote><p><code>${name}</code></p></blockquote>`)
+    }
+    test.expect(render('{code}', 'use {{code}} here', '{code}')).toContain('use {{code}} here</code>')
+  })
+
   test.it('should treat CRLF like LF', () => {
     test.expect(jiraToHtml('h1. A\r\n\r\n* b\r\n* c')).toEqual(jiraToHtml('h1. A\n\n* b\n* c'))
   })

@@ -1,7 +1,7 @@
 import { cp, writeFile } from 'fs/promises'
 
 await Bun.build({
-  entrypoints: ['src/index.html'],
+  entrypoints: ['src/index.html', 'src/jira.html'],
   minify: true,
   outdir: 'dist',
   sourcemap: 'external',
