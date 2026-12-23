@@ -110,6 +110,15 @@ header h1 {
   outline: solid white 2px;
 }
 
+.two-pane #preview {
+  overflow-x: auto;
+  overflow-wrap: break-word;
+}
+
+.two-pane #preview pre {
+  overflow-x: auto;
+}
+
 .two-pane #preview a {
   color: #6cb6ff;
 }

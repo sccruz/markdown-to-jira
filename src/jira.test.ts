@@ -210,3 +210,44 @@ test.describe('jiraToHtml', () => {
     }
   })
 })
+
+test.describe('Jira editor and layout edge cases', () => {
+  test.it('should keep code blocks out of URL attributes', () => {
+    const code = '<pre><code class="hljs">x</code></pre>'
+    const url = 'https://e.com/a'
+    test.expect(render(`* ${url}{code}x{code}`)).toEqual(`<ul><li>${link(url)}${code}</li></ul>`)
+    test.expect(render(`|${url}{code}x{code}|`)).toContain(`<td>${link(url)}${code}</td>`)
+    test.expect(render(`h1. ${url}{code}x{code}`)).toEqual(`<h1>${link(url)}${code}</h1>`)
+    for (const markup of [`* [t|${url}{code}x{code}]`, `* !${url}{code}x{code}!`]) {
+      test.expect(render(markup)).not.toMatch(/(href|src)="[^"]*</)
+    }
+  })
+
+  test.it('should render braced style markers, even inside words', () => {
+    rendersInline([
+      ['{*}Title{*}', '<strong>Title</strong>'],
+      ['a{*}b{*}c', 'a<strong>b</strong>c'],
+      ['*b{*}c', '<strong>b</strong>c'],
+      ['a{*}b*', 'a<strong>b</strong>'],
+      ['{*}{_}x{_}{*}', '<strong><em>x</em></strong>'],
+      ['{-}s{-} {+}u{+}', '<del>s</del> <ins>u</ins>'],
+    ])
+  })
+
+  test.it('should keep multi-line cells in one table', () => {
+    test.expect(render('|a', 'b|c|', '|d|e|'))
+      .toEqual('<table><tbody><tr><td>a<br>b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></tbody></table>')
+    test.expect(render('|x|* a', '* b|'))
+      .toEqual('<table><tbody><tr><td>x</td><td><ul><li>a</li><li>b</li></ul></td></tr></tbody></table>')
+  })
+
+  test.it('should end a table without trailing pipes at the next text line', () => {
+    test.expect(render('|1|2', 'text'))
+      .toEqual('<table><tbody><tr><td>1</td><td>2</td></tr></tbody></table><p>text</p>')
+  })
+
+  test.it('should not merge cells that contain exclamation marks', () => {
+    test.expect(render('|x!=y|z!=w|')).toContain('<td>x!=y</td><td>z!=w</td>')
+    test.expect(render('|!isActive|!isDeleted|')).toContain('<td>!isActive</td><td>!isDeleted</td>')
+  })
+})

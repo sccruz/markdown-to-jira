@@ -14,17 +14,23 @@ export function escapeHtml(text: string): string {
 
 const ESCAPABLE = String.raw`[\\{}\[\]*_+\-^~?!|#]`
 
+/** Stand-ins for set-aside code blocks. URLs must stop here or block HTML would land in an attribute. */
+const CODE_MARKS = String.raw`\uE002\uE003`
+
 /** Markup whose contents must not be touched by text styles, tried left to right. */
 const TOKENS = new RegExp([
   String.raw`(?<lineBreak>\\\\)`,
   String.raw`\\(?<escaped>${ESCAPABLE})`,
   String.raw`\{\{(?<mono>(?:\\.|[^\\\n{]|\{(?!\{))+?)\}\}(?!\})`,
-  String.raw`\[(?:(?<linkText>[^\[\]|\n]+)\|)?(?<linkUrl>(?:https?:\/\/|mailto:|#)[^\]|\s]+)(?:\|[^\]\n]*)?\]`,
-  String.raw`!(?<image>https?:\/\/[^\s!|]+)(?:\|[^!\n]*)?!`,
-  String.raw`(?<url>https?:\/\/[^\s<>"{}|\\^\[\]]*[^\s<>"{}|\\^\[\].,;:!?)'*_])`,
+  String.raw`\[(?:(?<linkText>[^\[\]|\n]+)\|)?(?<linkUrl>(?:https?:\/\/|mailto:|#)[^\]|\s${CODE_MARKS}]+)(?:\|[^\]\n]*)?\]`,
+  String.raw`!(?<image>https?:\/\/[^\s!|${CODE_MARKS}]+)(?:\|[^!\n]*)?!`,
+  String.raw`(?<url>https?:\/\/[^\s<>"{}|\\^\[\]${CODE_MARKS}]*[^\s<>"{}|\\^\[\].,;:!?)'*_${CODE_MARKS}])`,
 ].join('|'), 'gi')
 
-/** Style markers only count at word edges, so snake_case and well-known stay literal. */
+/**
+ * Plain markers only count at word edges, so snake_case and well-known stay literal.
+ * Jira's editor writes braced markers such as {*}b{*}, which count anywhere.
+ */
 const TEXT_STYLES = ([
   ['*', 'strong'],
   ['_', 'em'],
@@ -35,9 +41,10 @@ const TEXT_STYLES = ([
   ['??', 'cite'],
 ] as const).map(([marker, tag]) => {
   const delimiter = marker.replace(/./g, char => `\\x${char.charCodeAt(0).toString(16)}`)
-  const content = String.raw`(?=\S)([^${delimiter}\n]+)(?<=\S)`
+  const open = String.raw`(?:\{${delimiter}\}|(?<![\p{L}\p{N}])${delimiter}(?=\S))`
+  const close = String.raw`(?:\{${delimiter}\}|(?<=\S)${delimiter}(?![\p{L}\p{N}]))`
   return {
-    pattern: new RegExp(String.raw`(?<![\p{L}\p{N}])${delimiter}${content}${delimiter}(?![\p{L}\p{N}])`, 'gu'),
+    pattern: new RegExp(String.raw`${open}([^${delimiter}\n]+?)${close}`, 'gu'),
     html: `<${tag}>$1</${tag}>`,
   }
 })
@@ -92,11 +99,12 @@ const HEADING = /^\s*h([1-6])\.(?:\s+(.*))?$/
 const RULE = /^\s*-{4,}\s*$/
 const QUOTE_LINE = /^\s*bq\.\s+(.*)$/
 const TABLE_ROW = /^\s*\|/
+const ROW_END = /(?<!\\)\|\s*$/
 const LIST_ITEM = /^\s*([*#]+|-)\s+(.*)$/
 const BLOCK_STARTS = [HEADING, RULE, QUOTE_LINE, TABLE_ROW, LIST_ITEM]
 
 /** Pipes inside escapes, monospace, links and image options do not end a cell. */
-const CELL_PARTS = /\\.|\{\{(?:(?!\{\{).)*?\}\}|\[[^\[\]]*\]|![^\s!|]+\|[^!|]*!|(\|\|?)/g
+const CELL_PARTS = /\\.|\{\{(?:(?!\{\{).)*?\}\}|\[[^\[\]]*\]|!(?:https?:\/\/[^\s!|]+|[^\s!|]+\.\w+)\|[^!|]*!|(\|\|?)/g
 
 /**
  * Render Jira wiki markup as HTML. Never throws on malformed markup:
@@ -174,6 +182,21 @@ function renderLines(text: string): string {
     return lines.slice(start, index)
   }
 
+  /** A cell may hold line breaks: the row then runs on to the line that ends with its closing pipe. */
+  const takeRow = () => {
+    const start = index++
+    if (!ROW_END.test(lines[start]!)) {
+      let end = index
+      while (end < lines.length && lines[end]!.trim() && !TABLE_ROW.test(lines[end]!)) {
+        if (ROW_END.test(lines[end++]!)) {
+          index = end
+          break
+        }
+      }
+    }
+    return lines.slice(start, index).join('\n')
+  }
+
   while (index < lines.length) {
     const line = lines[index]!
     const heading = line.match(HEADING)
@@ -191,7 +214,7 @@ function renderLines(text: string): string {
       index++
     } else if (TABLE_ROW.test(line)) {
       let rows = ''
-      while (index < lines.length && TABLE_ROW.test(lines[index]!)) rows += renderRow(lines[index++]!)
+      while (index < lines.length && TABLE_ROW.test(lines[index]!)) rows += renderRow(takeRow())
       html += `<table><tbody>${rows}</tbody></table>`
     } else if (LIST_ITEM.test(line)) {
       const items: ListItem[] = []
@@ -228,13 +251,18 @@ function renderRow(line: string): string {
   for (const match of row.matchAll(CELL_PARTS)) {
     const delimiter = match[1]
     if (!delimiter) continue
-    if (tag) html += `<${tag}>${inlineLines(row.slice(start, match.index))}</${tag}>`
+    if (tag) html += `<${tag}>${renderCell(row.slice(start, match.index))}</${tag}>`
     tag = delimiter === '||' ? 'th' : 'td'
     start = match.index + delimiter.length
   }
   // A trailing pipe closes the row; without one the last cell is still open.
-  if (start < row.length) html += `<${tag}>${inlineLines(row.slice(start))}</${tag}>`
+  if (start < row.length) html += `<${tag}>${renderCell(row.slice(start))}</${tag}>`
   return `<tr>${html}</tr>`
+}
+
+function renderCell(text: string): string {
+  const cell = text.trim()
+  return cell.split('\n').some(line => LIST_ITEM.test(line)) ? renderLines(cell) : inlineLines(cell)
 }
 
 type ListItem = { markers: string; text: string }
